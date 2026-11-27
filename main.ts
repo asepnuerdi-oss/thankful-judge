@@ -8,7 +8,7 @@
 // nothing depends on the time or the machine, so the two runs the
 // grader does always write identical bytes.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const OUTPUT = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
@@ -22,3 +22,9 @@ const TEXT =
 
 mkdirSync(OUTPUT, { recursive: true });
 writeFileSync(`${OUTPUT}/entry.txt`, TEXT, "utf8");
+
+// Self-check: the file on disk must hold exactly the intended text,
+// so a partial or interrupted write fails loudly instead of shipping
+// a truncated entry.
+const written = readFileSync(`${OUTPUT}/entry.txt`, "utf8");
+if (written !== TEXT) throw new Error("entry.txt does not match the intended text");
